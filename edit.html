@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Edit Expense</h2>
+  <form method="POST">
+    <label>Title</label>
+    <input name="title" value="{{ expense['title'] }}" required>
+    <label>Amount</label>
+    <input name="amount" type="number" step="0.01" value="{{ expense['amount'] }}" required>
+    <label>Category</label>
+    <input name="category" value="{{ expense['category'] }}">
+    <label>Date</label>
+    <input name="date" type="datetime-local" value="{{ expense['date'][:19] }}">
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

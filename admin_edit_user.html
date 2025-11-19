@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Edit User</h2>
+  <form method="post">
+    <label>Username</label><input name="username" value="{{ user.username }}" required>
+    <label>Email</label><input name="email" value="{{ user.email }}" type="email">
+    <label><input type="checkbox" name="is_admin" {% if user.is_admin %}checked{% endif %}> Is admin</label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

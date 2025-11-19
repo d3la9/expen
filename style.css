@@ -1,0 +1,9 @@
+
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+.card { border-radius: 12px; }
+.table td, .table th { vertical-align: middle; }
+.navbar-brand { font-weight: 700; }
+
+/* Added styles for dashboard cards and chat widget */
+#chat-window { width: 320px; }
+#chat-body { padding: 10px; }

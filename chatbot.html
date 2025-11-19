@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card chat-card">
+  <h2>Chatbot Assistant</h2>
+  <div id="chatBox" class="chat-box"></div>
+  <div class="chat-controls">
+    <input id="msg" placeholder="Ask me: e.g., 'total', 'add 250 for food', 'top category'">
+    <button id="send" class="btn">Send</button>
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chatBox');
+function addMsg(text, cls){
+  const el = document.createElement('div');
+  el.className = 'chat-msg ' + cls;
+  el.textContent = text;
+  chatBox.appendChild(el);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+document.getElementById('send').addEventListener('click', async ()=>{
+  const msg = document.getElementById('msg').value.trim();
+  if(!msg) return;
+  addMsg(msg, 'user');
+  document.getElementById('msg').value = '';
+  const res = await fetch('{{ url_for("chatbot_api") }}', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({message: msg})
+  });
+  const data = await res.json();
+  addMsg(data.reply, 'bot');
+});
+document.getElementById('msg').addEventListener('keypress', (e)=>{ if(e.key==='Enter') document.getElementById('send').click() });
+addMsg("Hi! I'm your friendly Expen assistant — try 'help' to see what I can do.", 'bot');
+</script>
+{% endblock %}

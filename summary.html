@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Summary by Category</h2>
+  <table class="exp-table">
+    <thead><tr><th>Category</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for d in summary_data %}
+      <tr><td>{{ d.category }}</td><td>{{ "%.2f"|format(d.total) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

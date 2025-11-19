@@ -1,0 +1,101 @@
+<!-- templates/login.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Expense - Login / Signup</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* minimal inline tweaks to ensure mobile-friendly layout */
+    .auth-container { max-width: 420px; margin: 40px auto; padding: 18px; background: #fff; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .tab { flex:1; padding:8px 12px; text-align:center; cursor:pointer; border-radius:6px; border:1px solid #ddd; background:#f8f9fa; }
+    .tab.active { background:#1f6feb; color:#fff; border-color:#1f6feb; }
+    .form-row { margin-bottom:10px; }
+    input[type="text"], input[type="email"], input[type="password"] { width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; }
+    button.primary { width:100%; padding:10px; border-radius:6px; border:0; background:#1f6feb; color:#fff; font-weight:600; }
+    .flash { padding:8px; border-radius:6px; margin-bottom:10px; }
+    .flash.success { background:#e6f4ea; color:#0a6b2e; }
+    .flash.warning { background:#fff4e5; color:#7a4b00; }
+    .flash.danger { background:#fdecea; color:#7a1b1b; }
+    .muted { font-size:0.9rem; color:#666; margin-top:8px; text-align:center; }
+    @media(max-width:480px){
+      .auth-container { margin: 16px; padding:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <h2 style="text-align:center; margin-bottom:6px;">Expense Tracker</h2>
+    <p style="text-align:center; margin-top:0; color:#555;">Login or Signup — single page</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="tabs">
+      <div id="tab-login" class="tab active" onclick="showTab('login')">Login</div>
+      <div id="tab-signup" class="tab" onclick="showTab('signup')">Signup</div>
+    </div>
+
+    <div id="panel-login">
+      <form method="post" novalidate>
+        <input type="hidden" name="action" value="login">
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="Password">
+        </div>
+        <div class="form-row">
+          <button class="primary" type="submit">Login</button>
+        </div>
+        <div class="muted">
+          Tip: enter the MASTER ADMIN password to login as admin (if you know it).
+        </div>
+      </form>
+    </div>
+
+    <div id="panel-signup" style="display:none;">
+      <form method="post" novalidate>
+        <input type="hidden" name="action" value="signup">
+        <div class="form-row">
+          <label>Full name</label>
+          <input type="text" name="name" required placeholder="Your full name">
+        </div>
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="Choose a password">
+        </div>
+        <div class="form-row">
+          <button class="primary" type="submit">Sign Up</button>
+        </div>
+        <div class="muted">
+          Accounts created here are assigned role = <strong>user</strong>.
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    function showTab(tab) {
+      document.getElementById('panel-login').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('panel-signup').style.display = tab === 'signup' ? 'block' : 'none';
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+    }
+  </script>
+</body>
+</html>

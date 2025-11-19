@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>All Expenses</h2>
+  <table class="exp-table">
+    <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Category</th><th>Note</th><th>When</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.id }}</td><td>{{ e.username or 'Unknown' }}</td><td>{{ "%.2f"|format(e.amount) }}</td><td>{{ e.category }}</td><td>{{ e.note }}</td><td>{{ e.created_at }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_delete_expense', exp_id=e.id) }}" onsubmit="return confirm('Delete expense?');">
+            <button class="link-like">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

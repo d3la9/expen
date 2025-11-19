@@ -1,0 +1,114 @@
+{% extends "base.html" %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Your expenses - Total: {{ total }}</h4>
+  <div><a class="btn btn-sm btn-success" href="{{ url_for('add_expense') }}">Add Expense</a> <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('export_user_csv') }}">Export CSV</a></div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5>Spending by category</h5>
+      <canvas id="catChart" height="180"></canvas>
+      <p class="small text-muted mt-2">This bar chart shows how much you spend in each category to help you identify where most of your money goes.</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5>Monthly spending trend</h5>
+      <canvas id="trendChart" height="180"></canvas>
+      <p class="small text-muted mt-2">This line chart shows your spending over time, month by month.</p>
+    </div>
+  </div>
+</div>
+
+<table class="table table-striped"><thead><tr><th>#</th><th>Title</th><th>Amount</th><th>Category</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+{% for e in expenses %}
+<tr><td>{{ e.id }}</td><td>{{ e.title }}</td><td>{{ "%.2f"|format(e.amount) }}</td><td>{{ e.category }}</td><td>{{ e.date }}</td>
+<td>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('edit_expense', exp_id=e.id) }}">Edit</a>
+  <form style="display:inline" method="post" action="{{ url_for('delete_expense', exp_id=e.id) }}" onsubmit="return confirm('Delete?');">
+    <button class="btn btn-sm btn-danger">Delete</button>
+  </form>
+</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No expenses found</td></tr>{% endfor %}</tbody></table>
+
+<!-- Floating chatbot (only for users) -->
+<div id="chat-widget" style="position:fixed; right:20px; bottom:20px; z-index:9999; display:block;">
+  <div id="chat-button" class="btn btn-primary rounded-circle" style="width:56px; height:56px; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(0,0,0,0.15);">
+    💬
+  </div>
+  <div id="chat-window" style="display:none; width:320px; max-width:90vw;">
+    <div class="card" style="height:420px; display:flex; flex-direction:column;">
+      <div class="card-header">Assistant</div>
+      <div class="card-body" style="overflow:auto;" id="chat-body"></div>
+      <div class="card-footer">
+        <div class="input-group">
+          <input id="chat-input" class="form-control form-control-sm" placeholder="Ask about your expenses (e.g. total this month)">
+          <button id="chat-send" class="btn btn-sm btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function fetchUserStats(){
+  const res = await fetch('/api/user_stats');
+  if(!res.ok) return;
+  const data = await res.json();
+  // categories
+  const cats = data.by_category || [];
+  const labels = cats.map(c=>c.category);
+  const values = cats.map(c=>c.total);
+  const ctx = document.getElementById('catChart').getContext('2d');
+  new Chart(ctx, {type:'bar', data:{labels:labels, datasets:[{label:'Amount', data:values}]}, options:{responsive:true}});
+  // trend
+  const trend = data.trend || [];
+  const tlabels = trend.map(t=>t[0]);
+  const tvalues = trend.map(t=>t[1]);
+  const ctx2 = document.getElementById('trendChart').getContext('2d');
+  new Chart(ctx2, {type:'line', data:{labels:tlabels, datasets:[{label:'Monthly total', data:tvalues, fill:false}]}, options:{responsive:true}});
+}
+fetchUserStats();
+
+// Chat widget behaviour (user-only)
+const chatButton = document.getElementById('chat-button');
+const chatWindow = document.getElementById('chat-window');
+const chatBody = document.getElementById('chat-body');
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+
+chatButton.addEventListener('click', ()=>{
+  chatWindow.style.display = chatWindow.style.display === 'none' ? 'block' : 'none';
+  if(chatWindow.style.display === 'block'){ chatInput.focus(); }
+});
+
+async function sendMessage(){
+  const msg = chatInput.value.trim();
+  if(!msg) return;
+  appendMessage('You', msg);
+  chatInput.value = '';
+  try{
+    const res = await fetch('/chatbot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg})});
+    const j = await res.json();
+    appendMessage('Assistant', j.reply || 'Sorry, no response');
+  }catch(e){
+    appendMessage('Assistant', 'Error communicating with bot');
+  }
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function appendMessage(who, text){
+  const el = document.createElement('div');
+  el.className = who === 'You' ? 'text-end small mb-2' : 'text-start small mb-2';
+  el.innerHTML = `<strong>${who}:</strong> ${text}`;
+  chatBody.appendChild(el);
+}
+
+chatSend.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendMessage(); });
+</script>
+{% endblock %}

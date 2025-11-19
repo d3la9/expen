@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Users</h2>
+  <p><a href="{{ url_for('admin_add_user') }}" class="btn">Add User</a></p>
+  <table class="exp-table">
+    <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Admin</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ 'Yes' if u.is_admin else 'No' }}</td><td>{{ u.created_at }}</td>
+        <td>
+          <a href="{{ url_for('admin_edit_user', user_id=u.id) }}">Edit</a> |
+          <form action="{{ url_for('admin_delete_user', user_id=u.id) }}" method="post" style="display:inline" onsubmit="return confirm('Delete user?');">
+            <button class="link-like">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

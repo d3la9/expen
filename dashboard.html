@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <div class="card stats-card">
+    <h3>Total</h3>
+    <div class="big">{{ "%.2f"|format(total) }} KES</div>
+    <p>{{ expenses|length }} records</p>
+  </div>
+
+  <div class="card add-card">
+    <h3>Add Expense</h3>
+    <form method="POST" action="{{ url_for('add_expense') }}">
+      <input name="title" placeholder="Title (e.g., Lunch)" required>
+      <input name="amount" type="number" step="0.01" placeholder="Amount" required>
+      <input name="category" placeholder="Category (Food, Transport...)">
+      <input name="date" type="datetime-local">
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="card chart-card">
+    <h3>Spending by Category</h3>
+    <canvas id="pieChart"></canvas>
+  </div>
+
+  <div class="card chart-card">
+    <h3>Monthly Trend</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+</div>
+
+<div class="card list-card">
+  <h3>Recent Expenses</h3>
+
+  <div style="margin-bottom: 10px;">
+    <a href="{{ url_for('download_csv') }}" class="btn" style="background: #36A2EB; color: white;">
+      📥 Download CSV
+    </a>
+  </div>
+
+  <table class="exp-table">
+    <thead>
+      <tr><th>Title</th><th>Amount</th><th>Category</th><th>Date</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e['title'] }}</td>
+        <td>{{ "%.2f"|format(e['amount']) }}</td>
+        <td>{{ e['category'] }}</td>
+        <td>{{ e['date'][:19].replace('T',' ') }}</td>
+        <td>
+          <a class="link" href="{{ url_for('edit', eid=e['id']) }}">Edit</a>
+          <form style="display:inline" method="POST" action="{{ url_for('delete', eid=e['id']) }}">
+            <button class="link danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  async function fetchChartData() {
+    const res = await fetch("{{ url_for('chart_data') }}");
+    return await res.json();
+  }
+
+  const data = await fetchChartData();
+
+  // Pie Chart
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: data.categories || [],
+      datasets: [{
+        data: data.cat_values || [],
+        backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF','#FF9F40']
+      }]
+    }
+  });
+
+  // Bar Chart
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: data.month_labels || [],
+      datasets: [{
+        label: 'KES Spent',
+        data: data.month_values || [],
+        backgroundColor: '#36A2EB'
+      }]
+    },
+    options: {
+      scales: { y: { beginAtZero: true } },
+      plugins: { legend: { display: false } }
+    }
+  });
+});
+</script>
+{% endblock %}

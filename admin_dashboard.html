@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% block content %}
+<h4>Admin dashboard</h4>
+<p class="small text-muted">As an admin, this dashboard helps you monitor expenses across users. Use the charts to identify top spenders and distribution of expenses.</p>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card p-3 mb-3"><h5>Users</h5>
+    <a class="btn btn-sm btn-success mb-2" href="{{ url_for('admin_add_user') }}">Add user</a>
+    <table class="table"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Admin</th><th>Actions</th></tr></thead><tbody>
+    {% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.is_admin }}</td>
+      <td>
+        <form style="display:inline" method="post" action="{{ url_for('admin_delete_user', uid=u.id) }}" onsubmit="return confirm('Delete user and their expenses?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3 mb-3"><h5>Expense distribution by user</h5>
+      <canvas id="distChart" height="200"></canvas>
+      <p class="small text-muted mt-2">Shows the portion of total expenses contributed by each user.</p>
+    </div>
+    <div class="card p-3"><h5>Top spenders</h5>
+      <canvas id="topChart" height="140"></canvas>
+      <p class="small text-muted mt-2">A quick view of the users who have the highest total expenses.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3"><h5>All expenses</h5>
+    <a class="btn btn-sm btn-outline-secondary mb-2" href="{{ url_for('admin_export') }}">Export all CSV</a>
+    <table class="table table-sm"><thead><tr><th>ID</th><th>User</th><th>Title</th><th>Amount</th><th>Category</th><th>Date</th><th>Action</th></tr></thead><tbody>
+    {% for e in expenses %}<tr><td>{{ e.id }}</td><td>{{ e.username or 'Unknown' }}</td><td>{{ e.title }}</td><td>{{ "%.2f"|format(e.amount) }}</td><td>{{ e.category }}</td><td>{{ e.date }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_delete_expense', exp_id=e.id) }}" onsubmit="return confirm('Delete expense?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td></tr>{% endfor %}</tbody></table></div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function fetchAdminStats(){
+  const res = await fetch('/api/admin_stats');
+  if(!res.ok) return;
+  const data = await res.json();
+  const dist = data.distribution || [];
+  const labels = dist.map(d=>d.username);
+  const vals = dist.map(d=>d.total);
+  const ctx = document.getElementById('distChart').getContext('2d');
+  new Chart(ctx, {type:'pie', data:{labels:labels, datasets:[{data:vals}]}, options:{responsive:true}});
+  const top = data.top_spenders || [];
+  const tlabels = top.map(t=>t.username);
+  const tvals = top.map(t=>t.total);
+  const ctx2 = document.getElementById('topChart').getContext('2d');
+  new Chart(ctx2, {type:'bar', data:{labels:tlabels, datasets:[{label:'Total', data:tvals}]}, options:{responsive:true}});
+}
+fetchAdminStats();
+</script>
+{% endblock %}
